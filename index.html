@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fitness Progress Tracker v3.0</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container { max-width: 500px; margin: 0 auto; }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .header h1 { font-size: 24px; margin-bottom: 5px; }
+        .header p { color: #888; font-size: 14px; }
+        .day-badge {
+            display: inline-block;
+            background: #e94560;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        .stat-card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #e94560;
+        }
+        .stat-label {
+            font-size: 12px;
+            color: #888;
+            margin-top: 5px;
+        }
+        .progress-section {
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+        .progress-bar {
+            height: 20px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #e94560, #ff6b6b);
+            border-radius: 10px;
+            transition: width 0.3s;
+        }
+        .milestone-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .milestone {
+            background: rgba(255,255,255,0.03);
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+            font-size: 12px;
+        }
+        .milestone.completed {
+            background: rgba(78, 205, 196, 0.2);
+        }
+        .milestone-date {
+            color: #4ecdc4;
+            font-weight: bold;
+        }
+        .chart-container {
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+            height: 200px;
+        }
+        .input-section {
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            padding: 20px;
+        }
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        input {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            font-size: 16px;
+        }
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            background: #e94560;
+            color: #fff;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .velocity-indicator {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(78, 205, 196, 0.1);
+            border-radius: 8px;
+        }
+        .velocity-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #4ecdc4;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⚡ Fitness Progress Tracker</h1>
+            <p>330 lbs → 280 lbs by August 5, 2026</p>
+            <div class="day-badge">Day 6 of 180</div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value" id="current-weight">330</div>
+                <div class="stat-label">Current Weight (lbs)</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="lbs-lost">0</div>
+                <div class="stat-label">Lbs Lost</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="lbs-remaining">50</div>
+                <div class="stat-label">Lbs to Goal</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="days-remaining">174</div>
+                <div class="stat-label">Days Remaining</div>
+            </div>
+        </div>
+
+        <div class="progress-section">
+            <h3>📊 Progress to Goal</h3>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 12px; color: #888;">
+                <span>Start: 330</span>
+                <span id="progress-percent">0%</span>
+                <span>Goal: 280</span>
+            </div>
+            
+            <div class="velocity-indicator">
+                <span>Weekly Velocity:</span>
+                <span class="velocity-value" id="velocity">--</span>
+                <span>lbs/week</span>
+            </div>
+            
+            <div class="milestone-grid">
+                <div class="milestone" id="m5">
+                    <div>-5 lbs</div>
+                    <div class="milestone-date">325</div>
+                </div>
+                <div class="milestone" id="m10">
+                    <div>-10 lbs</div>
+                    <div class="milestone-date">320</div>
+                </div>
+                <div class="milestone" id="m15">
+                    <div>-15 lbs</div>
+                    <div class="milestone-date">315</div>
+                </div>
+                <div class="milestone" id="m25">
+                    <div>-25 lbs</div>
+                    <div class="milestone-date">305</div>
+                </div>
+                <div class="milestone" id="m40">
+                    <div>-40 lbs</div>
+                    <div class="milestone-date">290</div>
+                </div>
+                <div class="milestone" id="m50">
+                    <div>-50 lbs</div>
+                    <div class="milestone-date">280 🎯</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="chart-container">
+            <h3>📈 Weight Trend</h3>
+            <canvas id="weight-chart" width="460" height="140"></canvas>
+        </div>
+
+        <div class="input-section">
+            <h3>➕ Log Today's Weight</h3>
+            <div class="input-group">
+                <input type="number" id="weight-input" placeholder="Enter weight (lbs)" step="0.1">
+                <button onclick="logWeight()">Log</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+        const CONFIG = {
+            startWeight: 330,
+            goalWeight: 280,
+            startDate: new Date('2026-01-31'),
+            goalDate: new Date('2026-08-05'),
+            totalDays: 180
+        };
+
+        // Data store (would sync to localStorage or backend)
+        let weightData = [
+            { date: '2026-01-31', weight: 330 },
+            { date: '2026-02-01', weight: 329.5 },
+            { date: '2026-02-02', weight: 329 },
+            { date: '2026-02-03', weight: 329.5 },
+            { date: '2026-02-04', weight: 328.5 },
+            { date: '2026-02-05', weight: 328 }
+        ];
+
+        function init() {
+            updateDisplay();
+            drawChart();
+        }
+
+        function updateDisplay() {
+            const current = weightData[weightData.length - 1].weight;
+            const lost = CONFIG.startWeight - current;
+            const remaining = current - CONFIG.goalWeight;
+            const progress = (lost / (CONFIG.startWeight - CONFIG.goalWeight)) * 100;
+            const daysPassed = Math.floor((new Date() - CONFIG.startDate) / (1000 * 60 * 60 * 24));
+            const daysRemaining = CONFIG.totalDays - daysPassed;
+            
+            // Calculate weekly velocity
+            const velocity = calculateVelocity();
+            
+            // Update DOM
+            document.getElementById('current-weight').textContent = current.toFixed(1);
+            document.getElementById('lbs-lost').textContent = lost.toFixed(1);
+            document.getElementById('lbs-remaining').textContent = remaining.toFixed(1);
+            document.getElementById('days-remaining').textContent = daysRemaining;
+            document.getElementById('progress-fill').style.width = progress + '%';
+            document.getElementById('progress-percent').textContent = progress.toFixed(1) + '%';
+            document.getElementById('velocity').textContent = velocity > 0 ? velocity.toFixed(2) : '--';
+            
+            // Update milestone styling
+            updateMilestones(lost);
+        }
+
+        function calculateVelocity() {
+            if (weightData.length < 2) return 0;
+            const days = weightData.length - 1;
+            const weightLost = weightData[0].weight - weightData[weightData.length - 1].weight;
+            return (weightLost / days) * 7; // Weekly velocity
+        }
+
+        function updateMilestones(lost) {
+            const milestones = [5, 10, 15, 25, 40, 50];
+            milestones.forEach(m => {
+                const el = document.getElementById('m' + m);
+                if (lost >= m && el) {
+                    el.classList.add('completed');
+                }
+            });
+        }
+
+        function drawChart() {
+            const canvas = document.getElementById('weight-chart');
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width;
+            const height = canvas.height;
+            
+            // Clear
+            ctx.clearRect(0, 0, width, height);
+            
+            // Draw grid
+            ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+            ctx.lineWidth = 1;
+            for (let i = 0; i < 5; i++) {
+                const y = (height / 4) * i;
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(width, y);
+                ctx.stroke();
+            }
+            
+            if (weightData.length < 2) return;
+            
+            // Calculate scales
+            const maxWeight = Math.max(...weightData.map(d => d.weight), CONFIG.startWeight);
+            const minWeight = Math.min(...weightData.map(d => d.weight), CONFIG.goalWeight);
+            const weightRange = maxWeight - minWeight + 10;
+            
+            // Draw weight line
+            ctx.strokeStyle = '#e94560';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            
+            weightData.forEach((point, i) => {
+                const x = (i / (weightData.length - 1)) * (width - 40) + 20;
+                const y = height - ((point.weight - minWeight + 5) / weightRange) * (height - 20) - 10;
+                
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+                
+                // Draw point
+                ctx.fillStyle = '#e94560';
+                ctx.beginPath();
+                ctx.arc(x, y, 4, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            
+            ctx.stroke();
+            
+            // Draw goal line
+            ctx.strokeStyle = '#4ecdc4';
+            ctx.setLineDash([5, 5]);
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            const goalY = height - ((CONFIG.goalWeight - minWeight + 5) / weightRange) * (height - 20) - 10;
+            ctx.moveTo(0, goalY);
+            ctx.lineTo(width, goalY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+        }
+
+        function logWeight() {
+            const input = document.getElementById('weight-input');
+            const weight = parseFloat(input.value);
+            
+            if (weight && weight > 200 && weight < 400) {
+                weightData.push({
+                    date: new Date().toISOString().split('T')[0],
+                    weight: weight
+                });
+                
+                input.value = '';
+                updateDisplay();
+                drawChart();
+                
+                // Save to localStorage
+                localStorage.setItem('weightData', JSON.stringify(weightData));
+            }
+        }
+
+        // Load from localStorage if available
+        const saved = localStorage.getItem('weightData');
+        if (saved) {
+            weightData = JSON.parse(saved);
+        }
+
+        // Initialize
+        init();
+    </script>
+</body>
+</html>
